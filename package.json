@@ -1,7 +1,7 @@
 {
   "name": "@funeste38/morphing",
-  "version": "0.1.4",
-  "description": "morph - 4-byte universal value type for Funesterie (QFLUSH, A11, Spyder, OC8, RGBA and reference spaces).",
+  "version": "0.1.5",
+  "description": "morph - 4-byte universal value type for Funesterie (QFLUSH, A11, Spyder, OC8, RGBA, Freeland cubes and reference spaces).",
   "author": "funeste38",
   "license": "MIT",
   "type": "module",

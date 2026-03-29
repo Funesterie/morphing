@@ -14,6 +14,8 @@ export type morph = {
 };
 
 export type RgbaTuple = [number, number, number, number];
+export type MorphCubeAxis = string | number;
+export type MorphCube<T = MorphCubeAxis> = { r: T; g: T; b: T; a: T };
 
 export function makeMorph(kind: MorphKind, subtype: number, data24: number): morph {
   if (subtype < 0 || subtype > 0b0011_1111) {
@@ -50,6 +52,20 @@ export function toInt24(m: morph): number {
   return data24Of(m);
 }
 
+/** Signed Int24 helper */
+export function fromSignedInt24(value: number, subtype = 0): morph {
+  if (!Number.isInteger(value) || value < -0x800000 || value > 0x7FFFFF) {
+    throw new RangeError("signed Int24 value must be between -8388608 and 8388607");
+  }
+  const encoded = value < 0 ? 0x1000000 + value : value;
+  return makeMorph(MorphKind.Int24, subtype, encoded);
+}
+
+export function toSignedInt24(m: morph): number {
+  const raw = data24Of(m) & 0xFFFFFF;
+  return (raw & 0x800000) !== 0 ? raw - 0x1000000 : raw;
+}
+
 /** Bool / flag helper */
 export function fromFlag(flag: boolean, subtype = 0): morph {
   const data = flag ? 1 : 0;
@@ -68,6 +84,36 @@ export function morphToRgba(m: morph): RgbaTuple {
 export function rgbaToMorph(rgba: RgbaTuple): morph {
   const [r, g, b, a] = rgba;
   return { tt: r & 0xFF, d1: g & 0xFF, d2: b & 0xFF, d3: a & 0xFF };
+}
+
+/** Pack a morph array into a flat RGBA byte buffer */
+export function morphsToRgbaBytes(values: morph[]): Uint8Array {
+  const out = new Uint8Array(values.length * 4);
+  for (let i = 0; i < values.length; i++) {
+    const offset = i * 4;
+    const m = values[i];
+    out[offset] = m.tt & 0xFF;
+    out[offset + 1] = m.d1 & 0xFF;
+    out[offset + 2] = m.d2 & 0xFF;
+    out[offset + 3] = m.d3 & 0xFF;
+  }
+  return out;
+}
+
+export function rgbaBytesToMorphs(bytes: ArrayLike<number>): morph[] {
+  if ((bytes.length % 4) !== 0) {
+    throw new RangeError("RGBA byte buffer length must be a multiple of 4");
+  }
+  const out: morph[] = [];
+  for (let i = 0; i < bytes.length; i += 4) {
+    out.push({
+      tt: Number(bytes[i]) & 0xFF,
+      d1: Number(bytes[i + 1]) & 0xFF,
+      d2: Number(bytes[i + 2]) & 0xFF,
+      d3: Number(bytes[i + 3]) & 0xFF
+    });
+  }
+  return out;
 }
 
 /** Encode en Uint32 (petit utilitaire pratique) */
@@ -162,6 +208,33 @@ export function aliasMorph(target: morph, source: morph): morph {
   return target;
 }
 
+function axisToByte(axis: MorphCubeAxis): number {
+  if (typeof axis === "number" && Number.isFinite(axis)) {
+    return Math.max(0, Math.min(255, Math.trunc(axis)));
+  }
+  const text = String(axis ?? "");
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0) & 0xFF;
+}
+
+/** Lightweight visual projection for Freeland Bros / RGBA diagnostics */
+export function cubeToRgba(cube: MorphCube): RgbaTuple {
+  return [
+    axisToByte(cube.r),
+    axisToByte(cube.g),
+    axisToByte(cube.b),
+    axisToByte(cube.a)
+  ];
+}
+
+export function rgbaToCube(rgba: RgbaTuple): MorphCube<number> {
+  return { r: rgba[0], g: rgba[1], b: rgba[2], a: rgba[3] };
+}
+
 // --- Compatibilité JSON ---
 /** Enigma JSON : stocke la STRING JSON dans une ref et retourne un morph REF */
 export function fromJson(value: any, space: MorphSpace = MorphSpace.Global): morph {
@@ -225,8 +298,32 @@ export function resolvePorygon(p: Porygon): any {
   return toJson(shard.morph);
 }
 
+/** Cube helpers for higher-level Freeland / RGBA tooling */
+export function cubeToRef(
+  cube: MorphCube,
+  space: MorphSpace = MorphSpace.Global,
+  localTag = 2
+): morph {
+  return toRef(cube, space, localTag);
+}
+
+export function refToCube(m: morph): MorphCube | undefined {
+  const value = deref(m);
+  if (
+    value &&
+    typeof value === "object" &&
+    "r" in value &&
+    "g" in value &&
+    "b" in value &&
+    "a" in value
+  ) {
+    return value as MorphCube;
+  }
+  return undefined;
+}
+
 // --- Version ---
-export const MORPHING_VERSION = "0.1.2";
+export const MORPHING_VERSION = "0.1.5";
 
 // --- Type guard ---
 export function isMorph(x: any): x is morph {

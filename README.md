@@ -45,12 +45,16 @@ Kinds:
 
 - `makeMorph(kind, subtype, data24)` creates a raw morph
 - `fromInt24()` / `toInt24()` works with 24-bit integer payloads
+- `fromSignedInt24()` / `toSignedInt24()` works with signed 24-bit integer payloads
 - `fromFlag()` / `toFlag()` works with booleans and small flag states
 - `morphToRgba()` / `rgbaToMorph()` maps directly to image pixels
+- `morphsToRgbaBytes()` / `rgbaBytesToMorphs()` packs arrays of morphs for buffers or PNG lanes
 - `morphToUint32()` / `uint32ToMorph()` packs or unpacks a morph as one integer
 - `toRef()` / `deref()` stores richer runtime values in a named reference space
 - `fromJson()` / `toJson()` stores JSON payloads through the reference system
 - `enigma()` / `unveil()` reserves an Enigma-oriented reference space
+- `cubeToRgba()` / `rgbaToCube()` projects a cube state into RGBA bytes for Freeland Bros-style diagnostics
+- `cubeToRef()` / `refToCube()` stores and restores higher-order cube states through the ref system
 - `buildPorygonFromJson()` / `resolvePorygon()` builds higher-order shard structures
 - `clearSpace()` / `clearAllSpaces()` resets the runtime reference tables
 
@@ -98,6 +102,7 @@ console.log(pixel, restored, isMorph(hp), MorphSpace.A11);
 - small runtime state snapshots
 - lightweight queues or caches
 - embedding handles or opaque references inside larger protocols
+- Freeland cube diagnostics or RGBA projections
 
 ## Current limits
 
@@ -107,7 +112,6 @@ console.log(pixel, restored, isMorph(hp), MorphSpace.A11);
 
 ## Good next improvements
 
-- add explicit signed Int24 helpers
 - add stable binary serializers for arrays of morphs
 - add reference-space snapshots for persistence or replication
 - define a formal `FloatQ` encoding contract
