@@ -1,0 +1,51 @@
+{
+  "name": "@funeste38/morphing",
+  "version": "0.1.3",
+  "description": "morph - 4-byte universal value type for Funesterie (QFLUSH, A11, Spyder, OC8, RGBA and reference spaces).",
+  "author": "funeste38",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/morph.js",
+  "types": "dist/morph.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/morph.js",
+      "types": "./dist/morph.d.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -w",
+    "prepare": "npm run build",
+    "test": "node test/smoke.mjs"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jEFFLEZ/morphing.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jEFFLEZ/morphing/issues"
+  },
+  "homepage": "https://github.com/jEFFLEZ/morphing#readme",
+  "keywords": [
+    "morph",
+    "funesterie",
+    "qflush",
+    "a11",
+    "spyder",
+    "oc8",
+    "rgba",
+    "binary",
+    "encoding"
+  ],
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3"
+  }
+}
