@@ -4,6 +4,10 @@
   "description": "morph - 4-byte universal value type for Funesterie (QFLUSH, A11, Spyder, OC8, RGBA, Freeland cubes and reference spaces).",
   "author": "funeste38",
   "license": "MIT",
+  "funding": {
+    "type": "custom",
+    "url": "https://paypal.me/funeste38"
+  },
   "type": "module",
   "main": "dist/morph.js",
   "types": "dist/morph.d.ts",
